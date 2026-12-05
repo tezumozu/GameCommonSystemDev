@@ -1,0 +1,103 @@
+@startuml SceneLoadManager
+
+
+    class SceneStateManager{
+        -InitSceneStateManager InitState
+        -InGameSceneStateManager InGameState
+        -ISceneLoadManage SceneLoadState
+        -ReactiveProperty<ESceneState> currentState
+        +IReadOnlyReactiveProperty<ESceneState> CurrentState { get;}
+    }
+
+
+    interface ISceneLoadManage{
+        +IEnumerator StartSceneLoad()
+    }
+
+
+    class SceneLoadManager{
+        -IInGameStateManage gameManager
+        -SEventTaskData nextSceneData
+        -AsyncOperation asyncLoad
+        # IRPGEventTaskManage rpgEventTaskManager
+        # IDisposable rpgEventTaskManagerDisposable
+
+        #IEnumerator LoadEventTask( SEventTaskData )
+        +SceneLoadManager( IRPGEventTaskManage , ICoroutineOrderable , IInGameStateManage )
+        +IEnumerator StartSceneLoad()
+    }
+
+
+    abstract class RPGEventTaskLoader{
+
+        # IRPGEventTaskManage rpgEventTaskManager
+        # IDisposable rpgEventTaskManagerDisposable
+
+        #IEnumerator LoadEventTask( SEventTaskData )
+        +RPGEventTaskLoader(IRPGEventTaskManage , EEventType , ICoroutineOrderable)
+
+    }
+
+
+    class SceneLoadPrepareTask{
+        - Subject<EInGameState> changeStateSubject
+        + IObservable<EInGameState> ChangeStateSubject{get;}
+        + IEnumerator RunRPGEventTask()
+    }
+
+
+    interface IInGameStateChangeOrdable{
+        + IObservable<EInGameState> ChangeStateSubject{get;}
+    }
+
+
+    abstract class RPGEventTask{
+        
+        +IEnumerator RunRPGEventTask()
+
+    }
+
+
+    abstract class SceneGameManager{
+        
+        -ReactiveProperty<EInGameState> currentState
+        + IReadOnlyReactiveProperty<EInGameState> CurrentState {get;}
+        + SceneGameManager()
+        + IEnumerator StartSceneState()
+        + void ObserveInGameStateChangeOrder( IInGameStateChangeOrdable )
+
+    } 
+
+
+    abstract class RPGEventTaskManager{
+        # ICoroutineOrderable coroutineHandler
+        # Queue<RPGEventTask> taskList
+        # Subject<SEventTaskData> eventTaskSubject
+        + IObservable<SEventTaskData> EventTaskSubject
+        # RPGEventTask currentTask
+        # void RunEventTask()
+        # void FinishRunTask()
+        + RPGEventTaskManager( ISceneUpdateManage , ICoroutineOrderable )
+        + void ObseveRPGEventTrigger(IRPGEventTriggerObservable)
+        + void AddEventTask(RPGEventTask)
+    }
+
+
+    SceneLoadManager -down-|> RPGEventTaskLoader
+    SceneLoadManager .up.|> ISceneLoadManage
+    SceneLoadManager -right-> SceneLoadPrepareTask
+
+    SceneLoadPrepareTask -down-|> RPGEventTask
+    SceneLoadPrepareTask .up.|> IInGameStateChangeOrdable
+
+    SceneStateManager *--> ISceneLoadManage : InGameState終了時シーンの読み込みを指示
+    SceneStateManager -right-> SceneGameManager : InGameStateの終了監視
+
+    SceneGameManager --> IInGameStateChangeOrdable : シーン読み込みによる状態変化の監視
+    
+    RPGEventTaskManager o-up-> RPGEventTask : タスクの実行
+    RPGEventTaskManager -up-> RPGEventTaskLoader : タスクの生成を監視
+
+
+
+@enduml
