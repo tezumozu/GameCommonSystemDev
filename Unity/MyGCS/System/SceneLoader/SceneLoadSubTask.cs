@@ -39,6 +39,9 @@ namespace GameCommonSystem_V8{
             changeStateSubject.OnNext(EInGameState.SceneLoading);
             changeStateSubject.OnCompleted();
 
+            //タスクの終了を通知
+            taskFinishSubject.OnNext(Unit.Default);
+
             yield return null;
 
         }

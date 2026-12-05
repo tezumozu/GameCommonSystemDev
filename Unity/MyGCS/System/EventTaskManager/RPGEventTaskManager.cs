@@ -57,7 +57,7 @@ namespace GameCommonSystem_V8
             eventTaskSubject = new Subject<SEventTaskData>();
             this.coroutineHandler = coroutineHandler;
 
-            //マイフレームごとにタスクの実行
+            //マイフレームごとに1つタスクの実行
             sceneUpdateManager.SceneLateUpdateSubject
             .Subscribe(_ =>
             {
