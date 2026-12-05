@@ -1,0 +1,64 @@
+@startuml RPGEventTaskManage
+
+    participant UnityEngine as Unity
+    participant RPGEventTaskTrigger as Trigger
+    participant RPGEventTaskManager as EventManager
+    participant RPGEventTask as Task
+    participant RPGEventTaskLoader as TaskLoader
+    participant InGameStateManager as GameManager
+    participant SceneLoadManager as SceneLoader
+    participant SceneStateManager as SceneStateManager
+
+== Update ==
+    Unity --> Trigger :  Update
+    Trigger --> EventManager : Trigger EventTask
+    activate EventManager
+
+    EventManager --> EventManager : リストに登録
+    deactivate EventManager
+
+
+== LateUpdate ==
+
+    alt EventTask Is Not Active
+        Unity --> EventManager : LateUpdate
+
+        activate EventManager
+        EventManager --> EventManager : Taskの実行状況を確認
+        EventManager --> EventManager : EventTask Active状態に
+        EventManager --> TaskLoader : リストにタスクがあればEventTaskの読み込み・生成依頼
+        deactivate EventManager
+
+        activate TaskLoader
+        TaskLoader --> TaskLoader : EventTaskの読み込み
+        TaskLoader --> EventTask : EventTaskの生成
+        TaskLoader --> EventManager : 生成したタスクを戻す
+        deactivate TaskLoader
+
+        activate EventManager
+        EventManager --> EventTask : コルーチンを実行
+        deactivate EventManager
+
+        activate EventTask
+        EventTask --> EventTask : タスク実行
+
+    else EventTask Is Active
+        Unity --> EventManager : LateUpdate
+        activate EventManager
+        EventManager --> EventManager : Taskの実行状況を確認
+        EventManager --> EventManager : 実行中なのでスルー
+        deactivate EventManager 
+
+    end
+
+
+== Corooutine ==
+
+    EventTask --> EventManager : タスクの終了を通知
+    deactivate EventTask
+    activate EventManager
+    EventManager --> EventManager : EventTask Active状態を解除
+    deactivate
+
+    
+@enduml
