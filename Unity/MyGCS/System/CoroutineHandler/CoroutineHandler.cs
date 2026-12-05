@@ -154,9 +154,8 @@ namespace GameCommonSystem_V8{
                 return;
             }
             
-            //コルーチンがアクティブなら停止
+            //コルーチンがアクティブなら停止する
             if(activeCoroutineDic[coroutine]){
-                (coroutine as IDisposable)?.Dispose();
                 StopCoroutine(coroutine);
             }
 
@@ -166,6 +165,9 @@ namespace GameCommonSystem_V8{
             //終了したので辞書から削除
             activeCoroutineDic.Remove(coroutine);
             checkerCoroutineDic.Remove(coroutine);
+
+            //コルーチンを完全に破棄する
+            (coroutine as IDisposable)?.Dispose();
 
         }
 
@@ -195,9 +197,6 @@ namespace GameCommonSystem_V8{
             //呼び出し元から受け取ったコルーチンを開始する
             activeCoroutineDic.Add( coroutine , true );
             var activeCoroutine = StartCoroutine(coroutine);
-            
-            //同じフレーム内で辞書の追加と削除を同時に行わないように1フレーム遅延
-            yield return null ;
 
             //呼び出し元のコルーチンの終了を待つ
             yield return activeCoroutine ;

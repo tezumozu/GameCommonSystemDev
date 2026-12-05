@@ -16,7 +16,7 @@ namespace GameCommonSystem_V8
         /// <summary>
         /// イベントタスクの発行を通知するSubject
         /// </summary>
-        protected Subject<SEventTaskData> eventTriggerSubject;
+        protected Subject<SEventTaskData> eventTriggerSubject = new Subject<SEventTaskData>();
 
         /// <summary>
         /// イベントタスクの発行を通知するSubject

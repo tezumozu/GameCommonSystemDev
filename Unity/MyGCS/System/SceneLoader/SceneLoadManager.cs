@@ -19,6 +19,8 @@ namespace GameCommonSystem_V8{
         /// </summary>
         private AsyncOperation asyncLoad;
 
+        protected bool isReservation = false;
+
         /// <summary>
         /// コンストラクタ
         /// </summary>
@@ -34,21 +36,29 @@ namespace GameCommonSystem_V8{
 
         /// <summary>
         /// SceneLoadの準備のためのタスクを生成する
+        /// 
         /// </summary>
         /// <param name="taskData">タスク実行に必要なデータ構造体</param>
         /// <returns></returns>
         protected override IEnumerator LoadEventTask(SEventTaskData taskData)
         {
-            nextSceneData = taskData;
 
-            //タスクを生成
-            var task = new SceneLoadSubTask();
-            
-            //GameManagerに生成したタスクを渡す
-            gameManager.ObserveInGameStateChangeOrder(task);
+            //読み込みがすでに予約済みか確認
+            if (!isReservation){
+                
+                isReservation = true;
+                nextSceneData = taskData;
 
-            //EventManagerに生成したタスクを渡す
-            rpgEventTaskManager.AddEventTask(task);
+                //タスクを生成
+                var task = new SceneLoadSubTask();
+                
+                //GameManagerに生成したタスクを渡す
+                gameManager.ObserveInGameStateChangeOrder(task);
+
+                //EventManagerに生成したタスクを渡す
+                rpgEventTaskManager.AddEventTask(task);
+            }
+
             yield return null;
         }
 
