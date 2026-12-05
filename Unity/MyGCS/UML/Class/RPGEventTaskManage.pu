@@ -1,0 +1,82 @@
+@startuml RPGEventTaskManager
+
+    abstract class RPGEventTaskManager {
+        # ICoroutineOrderable coroutineHandler;
+        # List<SEventTaskData> taskList;
+        # Subject<SEventTaskData> eventTaskSubject;
+        + IObservable<SEventTaskData> EventTaskSubject{get;}
+        + RPGEventTaskManager(ICoroutineOrderable coroutineHandler)
+
+        + abstract void AddEventTask(IRPGEventTaskRunable eventTask)
+        + abstract void ObseveRPGEventTrigger(IRPGEventObservable trigger)
+    }
+
+
+    enum EEventType{
+        DebugLog
+    }
+
+
+    interface IRPGEventTaskManage {
+        + IObservable<SEventTaskData> EventTaskSubject{get;}
+        + void AddEventTask(IRPGEventTaskRunable eventTask)
+    }
+
+
+    interface IRPGEventTriggerObserve 
+    {
+        + void ObseveRPGEventTrigger(IRPGEventObservable trigger)
+    }
+
+
+    interface IRPGEventTriggerObservable{
+        + IObservable<SEventTaskData> EventTriggerSubject{get;}
+    }
+
+
+    abstract class RPGEventTaskTrigger{    
+        # SEventTaskData TaskData;
+        # Subject<SEventTaskData> eventTriggerSubject;
+        + IObservable<SEventTaskData> EventTriggerSubject { get; }
+        # RPGEventTaskTrigger(IRPGEventTriggerObserve rpgEventTaskManager);
+    }
+
+
+    abstract class RPGEventTask{
+        +string EventId{ get; protected set;}
+        + EEventType EventType { get; protected set; }
+        # Subject<Unit> taskFinishSubject
+        + IObservable<Unit> TaskFinishSubject
+
+        + abstract IEnumerator RunRPGEventTask()
+        + virtual void Dispose()
+    }
+
+
+    struct SEventTaskData{
+        + EEventType EventType;
+        + string EventId;
+        + SEventTaskData(EEventType Type , string id)
+    }
+
+
+    abstract class RPGEventTaskLoader{
+        # IRPGEventTaskManage rpgEventTaskManager
+        # IDisposable rpgEventTaskManagerDisposable
+        + RPGEventTaskLoader(IRPGEventTaskManage rpgEventTaskManager , EEventType eventType , ICoroutineOrderable coroutineHandler)
+        # abstract IEnumerator LoadEventTask(SEventTaskData taskData)
+    }
+
+
+    RPGEventTaskTrigger -down-> IRPGEventTriggerObserve
+    RPGEventTaskTrigger .right.|> IRPGEventTriggerObservable
+
+    RPGEventTaskManager .right.|> IRPGEventTaskManage
+    RPGEventTaskManager .left.|> IRPGEventTriggerObserve
+    RPGEventTaskManager -up-> IRPGEventTriggerObservable
+    RPGEventTaskManager *--> RPGEventTask
+
+    RPGEventTaskLoader -left-> RPGEventTask : 生成
+    RPGEventTaskLoader -up-> IRPGEventTaskManage : Observe
+
+@enduml
